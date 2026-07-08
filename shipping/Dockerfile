@@ -1,15 +1,7 @@
 #
 # Build
 #
-FROM debian:10 AS build
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates-java \
-        maven && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/* && \
-    update-ca-certificates -f
+FROM --platform=linux/amd64 maven:3.9.9-eclipse-temurin-17 AS build
 
 WORKDIR /opt/shipping
 
@@ -21,7 +13,7 @@ RUN mvn package
 #
 # Run
 #
-FROM openjdk:8-jdk
+FROM --platform=linux/amd64 eclipse-temurin:17-jre-jammy
 
 EXPOSE 8080
 
