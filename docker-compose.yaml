@@ -1,0 +1,169 @@
+networks:
+  robot-shop-network:
+    driver: bridge
+volumes:
+  mongo-volume:
+  mysql-volume:
+  redis-volume:
+services:
+#LAYER--1
+  mongo:
+    image: robotshop/mongo:local
+    ports:
+      - "27017:27017"
+    networks:
+      - robot-shop-network
+    volumes:
+      - mongo-volume:/data/db
+    restart: always
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - robot-shop-network
+    volumes:
+      - redis-volume:/data
+    restart: always
+  mysql:
+    image: robot-shop/mysql:local
+    ports: 
+      - "3306:3306"
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: yes
+      MYSQL_DATABASE: cities
+      MYSQL_USER: shipping
+      MYSQL_PASSWORD: secret
+    networks:
+      - robot-shop-network
+    volumes:
+      - mysql-volume:/var/lib/mysql
+    restart: always
+  rabbitmq:
+    image: rabbitmq:3.7-management-alpine
+    ports:
+      - "5672:5672" 
+      - "15672:15672"
+    networks:
+      - robot-shop-network
+    restart: always
+
+#LAYER--2
+  catalogue:
+    image: robotshop/catalogue:local
+    ports:
+      - "8081:8080"
+    environment:
+      MONGO_URL: mongodb://mongodb:27017/catalogue
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on: 
+      - mongo
+  user:
+    image: robotshop/user:local
+    ports:
+      - "8082:8080"
+    environment:
+      MONGO_URL: mongodb://mongodb:27017/user
+      REDIS_HOST: redis
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - mongo
+      - redis
+
+#LAYER--3
+  cart:
+    image: robotshop/cart:local
+    ports:
+      - "8083:8080"
+    environment:
+      REDIS_HOST: redis
+      CATALOGUE_HOST: catalogue
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - redis
+      - catalogue
+
+#LAYER--4
+  shipping:
+    image: robotshop/shipping:local
+    ports:
+      - "8085:8080"
+    environment:
+      DB_HOST: mysql
+      CART_ENDPOINT: cart
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - mysql
+      - cart
+  ratings:
+    image: robotshop/ratings:local
+    ports:
+      - "8086:8080"
+    environment: 
+      CATALOGUE_URL: http://catalogue:8080
+      PDO_URL: 'mysql:host=mysql;dbname=ratings;charset=utf8mb4'
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - mysql
+      - catalogue
+  payment:
+    image: robotshop/payment:local
+    ports:
+      - "8084:8080"
+    environment: 
+      CART_HOST: cart
+      USER_HOST: user
+      PAYMENT_GATEWAY: https://paypal.com/
+      AMQP_HOST: rabbitmq
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - cart
+      - user
+      - rabbitmq
+    # - payment gateway service
+
+#LAYER--5
+  dispatch:
+    image: robotshop/dispatch:local
+    environment:
+      AMQP_HOST: rabbitmq
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - rabbitmq
+
+#LAYER--6
+  web:
+    image: robotshop/web:local
+    ports:
+      - "8080:8080"
+    environment:
+      CATALOGUE_HOST: catalogue 
+      USER_HOST: user
+      CART_HOST: cart 
+      SHIPPING_HOST: shipping 
+      PAYMENT_HOST: payment 
+      RATINGS_HOST: ratings
+    networks:
+      - robot-shop-network
+    restart: always
+    depends_on:
+      - catalogue
+      - user
+      - cart
+      - shipping
+      - payment
+      - ratings
