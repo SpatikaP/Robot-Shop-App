@@ -55,17 +55,23 @@ services:
       - "8081:8080"
     environment:
       MONGO_URL: mongodb://mongodb:27017/catalogue
+      CATALOGUE_SERVER_PORT: 8080
     networks:
       - robot-shop-network
     restart: always
     depends_on: 
       - mongo
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
   user:
     image: robotshop/user:local
     ports:
       - "8082:8080"
     environment:
-      MONGO_URL: mongodb://mongodb:27017/user
+      MONGO_URL: mongodb://mongodb:27017/users
       REDIS_HOST: redis
     networks:
       - robot-shop-network
@@ -73,6 +79,11 @@ services:
     depends_on:
       - mongo
       - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
 #LAYER--3
   cart:
@@ -88,6 +99,11 @@ services:
     depends_on:
       - redis
       - catalogue
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
 #LAYER--4
   shipping:
@@ -103,6 +119,11 @@ services:
     depends_on:
       - mysql
       - cart
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
   ratings:
     image: robotshop/ratings:local
     ports:
@@ -116,6 +137,11 @@ services:
     depends_on:
       - mysql
       - catalogue
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
   payment:
     image: robotshop/payment:local
     ports:
@@ -128,6 +154,11 @@ services:
     networks:
       - robot-shop-network
     restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
     depends_on:
       - cart
       - user
@@ -167,3 +198,8 @@ services:
       - shipping
       - payment
       - ratings
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
