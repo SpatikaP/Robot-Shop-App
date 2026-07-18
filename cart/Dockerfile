@@ -13,8 +13,8 @@ WORKDIR /opt/server
 # Copy dependency manifest first so Docker can cache npm installs.
 COPY package.json /opt/server/
 
-# Install Node dependencies.
-RUN npm install
+# Install curl for Docker healthchecks and Node dependencies.
+RUN apk add --no-cache curl && npm install
 
 # Copy the application entrypoint after dependencies are installed.
 COPY server.js /opt/server/
