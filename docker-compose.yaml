@@ -116,7 +116,7 @@ services:
       - "8085:8080"
     environment:
       DB_HOST: mysql
-      CART_ENDPOINT: cart
+      CART_ENDPOINT: cart:8080
     networks:
       - robot-shop-network
     restart: always
@@ -136,6 +136,7 @@ services:
     environment: 
       CATALOGUE_URL: http://catalogue:8080
       PDO_URL: 'mysql:host=mysql;dbname=ratings;charset=utf8mb4'
+      CART_ENDPOINT: cart:8080
     networks:
       - robot-shop-network
     restart: always
