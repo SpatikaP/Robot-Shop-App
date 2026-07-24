@@ -8,7 +8,7 @@ metadata:
 spec:
   ports:
   - port: 27017
-  name: mongo
+    name: mongo
   clusterIP: None
   selector:
     app: mongo
@@ -34,21 +34,21 @@ spec:
       containers:
       - name: mongo
         image: spatika123/robot-shop:mongo
-	imagePullPolicy: Always
+        imagePullPolicy: Always
         ports:
         - containerPort: 27017
           name: mongo
         volumeMounts:
         - name: mongo-data
           mountPath: /data/db
-      	resources:
+        resources:
           requests:
             memory: "256Mi"
             cpu: "250m"
           limits:
             memory: "512Mi"
             cpu: "500m"
-	readinessProbe:
+        readinessProbe:
           exec:
             command:
             - mongo
