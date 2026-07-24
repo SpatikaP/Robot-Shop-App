@@ -10,6 +10,4 @@ allowVolumeExpansion: true
 mountOptions:
   - discard # this might enable UNMAP / TRIM at the block storage layer
 volumeBindingMode: WaitForFirstConsumer
-parameters:
-  guaranteedReadWriteLatency: "true" # provider-specific
 
