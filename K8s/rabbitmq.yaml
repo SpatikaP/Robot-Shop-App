@@ -55,11 +55,12 @@ spec:
         readinessProbe:
           exec:
             command:
-            - rabbitmq-diagnostics 
-            - -q
+            - rabbitmqctl
             - ping
           initialDelaySeconds: 20
-          periodSeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5  
+          failureThreshold: 5
         env:
         - name: RABBITMQ_DEFAULT_USER
           value: "guest"
