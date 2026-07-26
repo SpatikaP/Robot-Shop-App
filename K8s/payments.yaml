@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: robot-shop
+  labels:
+    app: payment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+      - name: payment-container
+        image: spatika123/robot-shop:payment
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: payment-port
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5 
+        env:
+        - name: CART_HOST
+          value: "cart"
+        - name: USER_HOST
+          value: "user"
+        - name: PAYMENT_GATEWAY
+          value: "http://payment:8080"
+        - name: AMQP_HOST
+          value: "rabbitmq"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+  namespace: robot-shop
+  labels:
+    app: payment
+spec:
+  ports:
+  - port: 8080
+    name: payment-port
+  selector:
+    app: payment

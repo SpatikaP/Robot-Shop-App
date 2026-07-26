@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rating
+  namespace: robot-shop
+  labels:
+    app: rating
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rating
+  template:
+    metadata:
+      labels:
+        app: rating
+    spec:
+      containers:
+      - name: rating-container
+        image: spatika123/robot-shop:ratings
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+          name: rating-port
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
+        readinessProbe:
+          httpGet:
+            path: /_health
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 5 
+        env:
+        - name: CATALOGUE_URL
+          value: "http://catalogue:8080"
+        - name: PDO_URL
+          value: "mysql:host=mysql;dbname=ratings;charset=utf8mb4"
+        - name: CART_ENDPOINT
+          value: "cart:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rating
+  namespace: robot-shop
+  labels:
+    app: rating
+spec:
+  ports:
+  - port: 8080
+    name: rating-port
+  selector:
+    app: rating
