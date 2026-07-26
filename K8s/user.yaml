@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user
+  namespace: robot-shop
+  labels:
+    app: user
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user
+  template:
+    metadata:
+      labels:
+        app: user
+    spec:
+      containers:
+      - name: user-container
+        image: spatika123/robot-shop:user
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: user-port
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5 
+        env:
+        - name: MONGO_URL
+          value: "mongodb://mongodb:27017/users"
+        - name: REDIS_HOST
+          value: "redis"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user
+  namespace: robot-shop
+  labels:
+    app: user
+spec:
+  ports:
+  - port: 8080
+    name: user-port
+  selector:
+    app: user
