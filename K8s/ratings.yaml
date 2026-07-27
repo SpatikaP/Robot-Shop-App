@@ -1,27 +1,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rating
+  name: ratings
   namespace: robot-shop
   labels:
-    app: rating
+    app: ratings
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: rating
+      app: ratings
   template:
     metadata:
       labels:
-        app: rating
+        app: ratings
     spec:
       containers:
-      - name: rating-container
-        image: spatika123/robot-shop:ratings
+      - name: ratings-container
+        image: spatika123/robot-shop:ratingss
         imagePullPolicy: Always
         ports:
         - containerPort: 80
-          name: rating-port
+          name: ratings-port
         resources:
           requests:
             memory: "128Mi"
@@ -39,20 +39,20 @@ spec:
         - name: CATALOGUE_URL
           value: "http://catalogue:8080"
         - name: PDO_URL
-          value: "mysql:host=mysql;dbname=ratings;charset=utf8mb4"
+          value: "mysql:host=mysql;dbname=ratingss;charset=utf8mb4"
         - name: CART_ENDPOINT
           value: "cart:8080"
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: rating
+  name: ratings
   namespace: robot-shop
   labels:
-    app: rating
+    app: ratings
 spec:
   ports:
   - port: 8080
-    name: rating-port
+    name: ratings-port
   selector:
-    app: rating
+    app: ratings
