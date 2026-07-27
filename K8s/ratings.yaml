@@ -29,12 +29,6 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "250m"
-        readinessProbe:
-          httpGet:
-            path: /_health
-            port: 80
-          initialDelaySeconds: 10
-          periodSeconds: 5 
         env:
         - name: CATALOGUE_URL
           value: "http://catalogue:8080"
@@ -52,7 +46,7 @@ metadata:
     app: ratings
 spec:
   ports:
-  - port: 8080
+  - port: 80
     name: ratings-port
   selector:
     app: ratings
