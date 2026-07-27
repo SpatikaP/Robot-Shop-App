@@ -33,7 +33,7 @@ spec:
         - name: CATALOGUE_URL
           value: "http://catalogue:8080"
         - name: PDO_URL
-          value: "mysql:host=mysql;dbname=ratingss;charset=utf8mb4"
+          value: "mysql:host=mysql;dbname=ratings;charset=utf8mb4"
         - name: CART_ENDPOINT
           value: "cart:8080"
 ---
