@@ -37,7 +37,7 @@ spec:
           periodSeconds: 5 
         env:
         - name: MONGO_URL
-          value: "mongodb://mongodb:27017/users"
+          value: "mongodb://mongo:27017/users"
         - name: REDIS_HOST
           value: "redis"
 ---
