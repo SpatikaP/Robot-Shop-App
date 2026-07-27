@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: ratings-container
-        image: spatika123/robot-shop:ratingss
+        image: spatika123/robot-shop:ratings
         imagePullPolicy: Always
         ports:
         - containerPort: 80
